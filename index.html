@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="theme-color" content="#17324d">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mon épargne</title>
+<style>
+:root{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#17212b;background:#f3f6f9}
+*{box-sizing:border-box}body{margin:0;padding:16px 12px 32px}main{max-width:620px;margin:auto}
+header{background:#17324d;color:white;padding:20px;border-radius:18px;margin-bottom:16px}
+h1{font-size:1.35rem;margin:0 0 6px}header p{margin:0;color:#dce7f1;font-size:.92rem}
+.card{background:white;border:1px solid #e1e7ed;border-radius:16px;padding:16px;margin:12px 0}
+h2{font-size:1.05rem;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:390px){.grid{grid-template-columns:1fr}}
+label{display:block;font-weight:600;font-size:.9rem}
+input{width:100%;margin-top:5px;padding:12px;border:1px solid #cbd5df;border-radius:10px;font:inherit;background:#fff}
+.result{background:#edf4fa;border-radius:12px;padding:14px}.hint{color:#5d6b78;font-size:.8rem}
+.big{font-size:1.65rem;font-weight:750;color:#17324d}
+.row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #e7edf2;font-size:.92rem}
+.row:last-child{border:0}
+#chart{display:flex;align-items:flex-end;gap:1px;height:180px}
+.bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.i{background:#8fb8d9}.v{background:#17324d}
+.key{display:inline-block;width:10px;height:10px;margin:0 5px 0 10px}
+table{width:100%;border-collapse:collapse;font-size:.82rem;text-align:right}
+th,td{padding:6px 2px;border-bottom:1px solid #e7edf2}th:first-child,td:first-child{text-align:left}
+p{font-size:.78rem;color:#596875;line-height:1.45}
+</style></head><body><main>
+<header>
+<h1>Simulateur d’épargne</h1>
+<p>Intérêts composés — estimation indicative</p>
+</header>
+<div class="card"><h2>1. Votre épargne</h2><div class="grid">
+<label>Capital initial (€)<input id="c" type="number" min="0" value="2000"></label>
+<label>Épargne mensuelle (€)<input id="m" type="number" min="0" value="20"></label>
+<label>Durée (années)<input id="n" type="number" min="1" max="60" value="40"></label>
+<label>Taux annuel (%)<input id="t" type="number" min="0" max="30" step="0.1" value="7"></label>
+</div></div>
+<div class="card"><h2>2. Résultat estimatif</h2><div class="result"><div class="hint">Capital final</div><div class="big" id="total"></div></div>
+<div class="row"><span>Vos versements (capital compris)</span><b id="paid"></b></div>
+<div class="row"><span>Intérêts gagnés</span><b id="int"></b></div>
+</div>
+<div class="card"><h2>3. Évolution</h2><div id="chart"></div><p><span class="key v"></span>Versements<span class="key i"></span>Intérêts</p></div>
+<div class="card"><h2>4. Détail par année</h2><table><thead><tr><th>Année</th><th>Versé</th><th>Intérêts</th><th>Total</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p>Taux annuel effectif, versements en fin de mois. Résultats hors impôts, frais et inflation. Le rendement n’est pas garanti : ceci n’est pas un conseil en investissement.</p>
+</main><script>
+const $=id=>document.getElementById(id);
+const eur=x=>new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(x);
+const val=(id,max)=>Math.min(max,Math.max(0,Number($(id).value)||0));
+function calc(){
+ const c=val('c',1e9),m=val('m',1e7),n=Math.max(1,Math.floor(val('n',60))),r=Math.pow(1+val('t',30)/100,1/12)-1;
+ let s=c,paid=c;const years=[];
+ for(let y=1;y<=n;y++){for(let k=0;k<12;k++){s=s*(1+r)+m;paid+=m}years.push({y,s,paid})}
+ $('total').textContent=eur(s);$('paid').textContent=eur(paid);$('int').textContent=eur(s-paid);
+ $('chart').innerHTML=years.map(a=>`<div class="bar"><div class="i" style="height:${s?(a.s-a.paid)/s*100:0}%"></div><div class="v" style="height:${s?a.paid/s*100:0}%"></div></div>`).join('');
+ $('rows').innerHTML=years.map(a=>`<tr><td>${a.y}</td><td>${eur(a.paid)}</td><td>${eur(a.s-a.paid)}</td><td>${eur(a.s)}</td></tr>`).join('');
+}
+['c','m','n','t'].forEach(i=>$(i).addEventListener('input',calc));calc();
+</script></body></html>
